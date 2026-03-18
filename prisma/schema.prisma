@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CLIENT
+  STORE_OWNER
+}
+
+enum AddressType {
+  HOUSE
+  WORK
+}
+
+model User {
+  id         String  @id @default(uuid())
+  firebaseId String? @unique
+  name       String
+  email      String? @unique 
+  phone      String? @unique
+  cpf        String? @unique
+
+  role UserRole @default(CLIENT)
+
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  addresses Address[]
+  stores    Store[]
+
+  @@map("usuarios")
+}
+
+model Store {
+  id           String  @id @default(uuid())
+  name         String
+  cnpj         String  @unique
+  email        String  @unique
+  phone        String  @unique
+  openingHours String?
+
+  active Boolean @default(true)
+
+  logoUrl String?
+
+  addressId String?
+  address   Address? @relation(fields: [addressId], references: [id], onDelete: Cascade)
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@map("lojas")
+}
+
+model OtpCode {
+  id        String   @id @default(uuid())
+  code      String
+  type      String
+  target    String 
+  used      Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("otp_codigos")
+}
+
+model Address {
+  id         String      @id @default(uuid())
+  label      AddressType @default(HOUSE)
+  cep        String
+  street     String
+  number     String
+  complement String?
+  district   String
+  city       String
+  state      String
+
+  isDefault Boolean @default(false)
+
+  latitude  Float
+  longitude Float
+
+  userId String
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stores Store[]
+
+  createdAt DateTime @default(now())
+
+  @@map("enderecos")
+}
